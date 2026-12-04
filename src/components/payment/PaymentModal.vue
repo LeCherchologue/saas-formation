@@ -4,18 +4,36 @@
       <button class="close-btn" aria-label="Fermer" @click="close"><app-icon name="x" :size="18" /></button>
 
       <!-- Paiement réussi -->
-      <div v-if="paidNumero" class="success">
-        <span class="success-ico"><icon-3d name="trophy" :size="72" /></span>
+      <div v-if="step === 'paid'" class="success">
+        <illustration name="action-successful" :width="200" class="success-illu" />
         <h2 id="pay-title">Paiement confirmé</h2>
-        <p>Votre certificat <strong>{{ paidNumero }}</strong> est disponible.</p>
+        <p>Votre certificat <strong>{{ certification.numero }}</strong> est disponible.</p>
         <p class="ref" v-if="reference">Référence de transaction : <code>{{ reference }}</code></p>
-        <router-link :to="'/certificat/' + paidNumero" class="btn btn-primary btn-lg btn-block" @click="close">
+        <router-link :to="'/certificat/' + certification.numero" class="btn btn-primary btn-lg btn-block" @click="close">
           Voir mon certificat
         </router-link>
       </div>
 
+      <!-- Attente de la confirmation sur le téléphone (Airtel Money) -->
+      <div v-else-if="step === 'waiting'" class="waiting" aria-live="polite">
+        <illustration name="mobile-pay" :width="170" class="pay-illu" />
+        <h2 id="pay-title">Confirmez sur votre téléphone</h2>
+        <p>Une demande de paiement de <strong>{{ priceLabel }}</strong> a été envoyée au <strong>{{ phone }}</strong>.
+          Validez-la avec votre code secret Airtel Money.</p>
+        <div class="spinner-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>{{ timedOut ? 'Toujours pas de confirmation.' : 'En attente de votre validation…' }}</span>
+        </div>
+        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+        <button class="btn btn-primary btn-block" :disabled="checking" @click="checkNow">
+          {{ checking ? 'Vérification…' : "J'ai validé, vérifier maintenant" }}
+        </button>
+        <button class="btn btn-secondary btn-block cancel" @click="backToForm">Changer de numéro ou de moyen de paiement</button>
+      </div>
+
       <!-- Choix du moyen de paiement -->
       <form v-else @submit.prevent="pay">
+        <illustration name="mobile-pay" :width="150" class="pay-illu" />
         <span class="badge badge-yellow">Certification</span>
         <h2 id="pay-title">Obtenir mon certificat</h2>
         <p class="lead">Vous avez terminé toute la formation. Réglez la certification pour accéder à votre certificat officiel.</p>
@@ -30,30 +48,28 @@
           <label v-for="m in methods" :key="m.id" class="method" :class="[m.id, { selected: method === m.id }]">
             <input type="radio" name="methode" :value="m.id" v-model="method" />
             <span class="method-logo" aria-hidden="true">{{ m.short }}</span>
-            <span class="method-text">
+            <span class="method-text" :class="{ off: m.maintenance }">
               <strong>{{ m.label }}</strong>
               <small>{{ m.hint }}</small>
             </span>
           </label>
         </fieldset>
 
-        <div v-if="isMobileMoney" class="field">
+        <div v-if="!inMaintenance" class="field">
           <label for="tel">Numéro {{ methodLabel }}</label>
           <input id="tel" v-model.trim="phone" type="tel" inputmode="tel" autocomplete="tel" class="clay-input"
                  placeholder="Ex : 074 12 34 56" aria-describedby="tel-help" />
           <small id="tel-help">Vous recevrez une demande de confirmation sur ce numéro.</small>
         </div>
-        <p v-else class="visa-note">
-          <app-icon name="lock" :size="14" />
-          Vous serez redirigé vers la page sécurisée de la banque. Aucune donnée de carte n'est saisie sur Debugger.
+        <p v-else class="maintenance" role="status">
+          <app-icon name="alert-triangle" :size="16" />
+          <span><strong>{{ methodLabel }} est en cours de maintenance.</strong> Ce moyen de paiement est momentanément indisponible : utilisez Airtel Money.</span>
         </p>
-
-        <p class="simulation">Mode démonstration : aucun opérateur n'est encore branché, le paiement est simulé.</p>
 
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
 
-        <button type="submit" class="btn btn-accent btn-lg btn-block" :disabled="loading">
-          {{ loading ? 'Paiement en cours…' : `Payer ${priceLabel}` }}
+        <button type="submit" class="btn btn-accent btn-lg btn-block" :disabled="loading || inMaintenance">
+          {{ loading ? 'Envoi de la demande…' : `Payer ${priceLabel}` }}
         </button>
       </form>
     </div>
@@ -61,22 +77,26 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, computed, onMounted, PropType } from 'vue'
+import { defineComponent, ref, computed, onMounted, onBeforeUnmount, PropType } from 'vue'
 import AppIcon from '../layout/AppIcon.vue'
-import Icon3d from '../ui/Icon3d.vue'
-import { paymentApi } from '../../api'
+import Illustration from '../ui/Illustration.vue'
+import { paymentApi, PaymentStatus } from '../../api'
 import { Certification, PaymentMethod } from '../../api/types'
 import { formatPrice } from '../../utils/format'
 
-const METHODS: { id: PaymentMethod; label: string; short: string; hint: string }[] = [
+// Moov Money et Visa : en maintenance (aucune passerelle branchée), seul Airtel Money est actif.
+const METHODS: { id: PaymentMethod; label: string; short: string; hint: string; maintenance?: boolean }[] = [
   { id: 'airtel_money', label: 'Airtel Money', short: 'A', hint: 'Paiement mobile' },
-  { id: 'moov_money', label: 'Moov Money', short: 'M', hint: 'Paiement mobile' },
-  { id: 'visa', label: 'Carte Visa', short: 'VISA', hint: 'Carte bancaire' }
+  { id: 'moov_money', label: 'Moov Money', short: 'M', hint: 'En maintenance', maintenance: true },
+  { id: 'visa', label: 'Carte Visa', short: 'VISA', hint: 'En maintenance', maintenance: true }
 ]
+
+const POLL_MS = 4000          // intervalle entre deux vérifications
+const POLL_MAX_MS = 3 * 60000 // au-delà, on arrête de vérifier automatiquement
 
 export default defineComponent({
   name: 'PaymentModal',
-  components: { AppIcon, Icon3d },
+  components: { Illustration, AppIcon },
   props: {
     certification: { type: Object as PropType<Certification>, required: true }
   },
@@ -85,31 +105,90 @@ export default defineComponent({
     const dialog = ref<HTMLElement | null>(null)
     const method = ref<PaymentMethod>('airtel_money')
     const phone = ref('')
+    const step = ref<'form' | 'waiting' | 'paid'>('form')
     const loading = ref(false)
+    const checking = ref(false)
+    const timedOut = ref(false)
     const error = ref('')
-    const paidNumero = ref('')
     const reference = ref('')
+    let paymentId: number | null = null
+    let timer: number | undefined
+    let startedAt = 0
 
-    const isMobileMoney = computed(() => method.value !== 'visa')
+    const inMaintenance = computed(() => !!(METHODS.find(m => m.id === method.value) || {}).maintenance)
     const methodLabel = computed(() => (METHODS.find(m => m.id === method.value) || METHODS[0]).label)
     const priceLabel = computed(() => formatPrice(props.certification.price, props.certification.currency))
 
     onMounted(() => { if (dialog.value) dialog.value.focus() })
+    const stopPolling = () => { if (timer) window.clearTimeout(timer); timer = undefined }
+    onBeforeUnmount(stopPolling)
 
-    const close = () => emit('close')
+    const close = () => { stopPolling(); emit('close') }
+
+    const handle = (p: PaymentStatus): boolean => {
+      reference.value = p.reference_transaction
+      if (p.statut === 'valide') {
+        stopPolling()
+        step.value = 'paid'
+        emit('paid', props.certification.numero)
+        return true
+      }
+      if (p.statut === 'echoue') {
+        stopPolling()
+        step.value = 'form'
+        error.value = 'Le paiement a été refusé ou a expiré sur votre téléphone. Vous pouvez réessayer.'
+        return true
+      }
+      return false
+    }
+
+    const poll = async () => {
+      if (paymentId === null) return
+      try {
+        if (handle(await paymentApi.verify(paymentId))) return
+      } catch (e: any) {
+        error.value = e.message
+      }
+      if (Date.now() - startedAt < POLL_MAX_MS) timer = window.setTimeout(poll, POLL_MS)
+      else timedOut.value = true
+    }
+
+    const checkNow = async () => {
+      if (paymentId === null) return
+      checking.value = true
+      error.value = ''
+      try {
+        if (!handle(await paymentApi.verify(paymentId))) error.value = 'Pas encore de confirmation. Validez la demande sur votre téléphone puis réessayez.'
+      } catch (e: any) {
+        error.value = e.message
+      } finally {
+        checking.value = false
+      }
+    }
+
+    const backToForm = () => { stopPolling(); step.value = 'form'; error.value = '' }
 
     const pay = async () => {
       error.value = ''
-      if (isMobileMoney.value && !/^\+?[0-9]{8,15}$/.test(phone.value.replace(/\s/g, ''))) {
-        error.value = 'Saisissez un numéro de téléphone valide (8 à 15 chiffres).'
+      if (inMaintenance.value) return
+      if (!/^\+?[0-9]{8,15}$/.test(phone.value.replace(/\s/g, ''))) {
+        error.value = 'Saisissez un numéro de téléphone valide (ex. 074 12 34 56).'
         return
       }
       loading.value = true
       try {
-        const p = await paymentApi.pay(props.certification.id, method.value, isMobileMoney.value ? phone.value : undefined)
+        const p = await paymentApi.initiate(props.certification.id, method.value, phone.value)
+        paymentId = p.id
         reference.value = p.reference_transaction
-        paidNumero.value = props.certification.numero
-        emit('paid', props.certification.numero)
+        if (method.value === 'airtel_money') {
+          // la demande est partie sur le téléphone : on attend la validation du client
+          step.value = 'waiting'
+          timedOut.value = false
+          startedAt = Date.now()
+          timer = window.setTimeout(poll, POLL_MS)
+        } else {
+          handle(await paymentApi.verify(p.id))
+        }
       } catch (e: any) {
         error.value = e.message
       } finally {
@@ -117,12 +196,34 @@ export default defineComponent({
       }
     }
 
-    return { dialog, methods: METHODS, method, phone, loading, error, paidNumero, reference, isMobileMoney, methodLabel, priceLabel, close, pay }
+    return {
+      dialog, methods: METHODS, method, phone, step, loading, checking, timedOut, error, reference,
+      inMaintenance, methodLabel, priceLabel, close, pay, checkNow, backToForm
+    }
   }
 })
 </script>
 
 <style scoped lang="scss">
+.waiting {
+  text-align: center;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  p { color: var(--color-text-secondary); }
+  .btn-block { width: 100%; }
+}
+.spinner-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--color-primary-ink); }
+.spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 3px solid var(--color-primary-light); border-top-color: var(--color-primary);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+.pay-illu { width: 150px; margin-bottom: 1rem; }
+.success-illu { width: 200px; margin: 0 auto 1rem; }
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -168,7 +269,7 @@ export default defineComponent({
   padding: 1rem 1.25rem;
   border-radius: var(--radius-md);
   background: var(--pastel-butter);
-  box-shadow: var(--clay-inner);
+  box-shadow: none;
   strong { font-family: var(--font-heading); font-weight: 900; font-size: 1.6rem; }
 }
 .methods {
@@ -192,7 +293,7 @@ export default defineComponent({
   input { position: absolute; opacity: 0; pointer-events: none; }
   &:focus-within { outline: 3px solid var(--color-primary-ink); outline-offset: 2px; }
   &.selected { background: var(--color-surface); border-color: var(--color-primary); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-  .method-text { display: grid; small { color: var(--color-text-muted); } }
+  .method-text { display: grid; small { color: var(--color-text-muted); } &.off small { color: #a16207; font-weight: 600; } }
 }
 .method-logo {
   min-width: 52px;
@@ -205,7 +306,7 @@ export default defineComponent({
   font-family: var(--font-heading);
   font-weight: 900;
   color: #fff;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: none;
 }
 .airtel_money .method-logo { background: #dc2626; }
 .moov_money .method-logo { background: #1d4ed8; }
@@ -219,21 +320,17 @@ export default defineComponent({
   input { min-height: 48px; padding: 0 1rem; font-size: 1rem; }
   small { color: var(--color-text-muted); }
 }
-.visa-note {
-  margin-top: 1rem;
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-}
-.simulation {
+.maintenance {
   margin: 1rem 0;
-  font-size: 0.82rem;
-  color: #854d0e;
-  background: var(--pastel-butter);
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.9rem;
   border-radius: var(--radius-sm);
-  padding: 0.5rem 0.75rem;
+  background: var(--pastel-butter);
+  color: #854d0e;
+  font-size: 0.9rem;
+  .app-icon { margin-top: 0.15rem; flex-shrink: 0; }
 }
 .form-error {
   background: #fee2e2;
@@ -256,6 +353,6 @@ export default defineComponent({
   justify-content: center;
   border-radius: 30px;
   background: var(--pastel-butter);
-  box-shadow: var(--clay-inner), var(--shadow-md);
+  box-shadow: var(--shadow-md);
 }
 </style>

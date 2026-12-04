@@ -139,7 +139,23 @@ export default defineComponent({
       }, 2500)
     }
 
+    // Imprime uniquement le certificat, sur une seule page A4 paysage :
+    // une copie est placée dans #print-root, seul élément visible à l'impression.
     const printCertificate = () => {
+      const sheet = document.getElementById('certificate-sheet')
+      if (!sheet) return window.print()
+      document.getElementById('print-root')?.remove()
+      const root = document.createElement('div')
+      root.id = 'print-root'
+      root.appendChild(sheet.cloneNode(true))
+      document.body.appendChild(root)
+      document.body.classList.add('printing-cert')
+      const cleanup = () => {
+        root.remove()
+        document.body.classList.remove('printing-cert')
+        window.removeEventListener('afterprint', cleanup)
+      }
+      window.addEventListener('afterprint', cleanup)
       window.print()
     }
 
@@ -503,5 +519,36 @@ export default defineComponent({
     gap: 0.5rem;
     text-align: center;
   }
+}
+
+/* Impression : le certificat occupe exactement une page A4 paysage */
+@media print {
+  .certificate-container { margin: 0; }
+  .printable-certificate {
+    width: 297mm;
+    height: 210mm;
+    max-width: none;
+    margin: 0;
+    padding: 7mm;
+    border-radius: 0;
+    box-shadow: none !important;
+    display: flex;
+    overflow: hidden;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .cert-outer-border { flex: 1; display: flex; padding: 8px; }
+  .cert-inner-border {
+    flex: 1;
+    padding: 1.1rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cert-header { margin-bottom: 0.5rem; }
+  .cert-main-title { margin-bottom: 0.5rem; }
+  .recipient-section { margin-bottom: 0.75rem; }
+  .cert-body-statement { margin-bottom: 0.75rem; }
+  .cert-footer { margin-top: 0.5rem; padding-top: 0.75rem; }
 }
 </style>

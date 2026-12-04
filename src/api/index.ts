@@ -55,13 +55,18 @@ export const learningApi = {
   }
 }
 
+export interface PaymentStatus { id: number; statut: 'en_attente' | 'valide' | 'echoue'; reference_transaction: string }
+
 export const paymentApi = {
-  // Paiement simulé côté API : initier puis confirmer.
-  async pay (certificationId: number, method: PaymentMethod, phone?: string) {
-    const p = await api<{ id: number }>('/paiement/initier', {
+  // Airtel Money : l'API envoie la demande de confirmation sur le téléphone du client (KandaPay).
+  initiate (certificationId: number, method: PaymentMethod, phone?: string) {
+    return api<PaymentStatus>('/paiement/initier', {
       json: { certification_id: certificationId, methode: method, telephone: phone || null }
     })
-    return api<{ id: number; statut: string; reference_transaction: string }>(`/paiement/${p.id}/confirmer`, { method: 'POST' })
+  },
+  // Vérifie le statut : 'valide' seulement quand le paiement est réellement réussi.
+  verify (paymentId: number) {
+    return api<PaymentStatus>(`/paiement/${paymentId}/confirmer`, { method: 'POST' })
   }
 }
 

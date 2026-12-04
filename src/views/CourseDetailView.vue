@@ -159,6 +159,7 @@
   <div v-else-if="loading" class="container section text-center"><p>Chargement de la formation…</p></div>
 
   <div v-else class="course-not-found container section text-center">
+    <illustration name="nobody-home" :width="260" class="nf-illu" />
     <h2>Formation introuvable</h2>
     <p>{{ error || "Le cours demandé n'existe pas ou a été déplacé." }}</p>
     <router-link to="/courses" class="btn btn-primary">Retour au catalogue</router-link>
@@ -173,10 +174,11 @@ import AppIcon from '../components/layout/AppIcon.vue'
 import { catalogueApi } from '../api'
 import { Course, StepType } from '../api/types'
 import { formatMinutes, formatPrice } from '../utils/format'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'CourseDetailView',
-  components: { AppIcon },
+  components: { Illustration, AppIcon },
   setup () {
     const route = useRoute()
     const router = useRouter()
@@ -215,7 +217,7 @@ export default defineComponent({
 
     const enrollAndStart = async () => {
       if (!store.getters.isAuthenticated) {
-        router.push({ name: 'login', query: { mode: 'register', redirect: route.fullPath } })
+        router.push({ name: 'register', query: { redirect: route.fullPath } })
         return
       }
       enrolling.value = true
@@ -242,6 +244,7 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.nf-illu { width: 260px; margin: 0 auto 1.5rem; }
 .enroll-error { background: #fee2e2; color: #991b1b; border-radius: var(--radius-sm); padding: 0.6rem 0.9rem; font-weight: 600; margin-bottom: 0.75rem; font-size: 0.9rem; }
 button.mod-header { width: 100%; text-align: left; font: inherit; color: inherit; border: none; }
 .detail-hero {
@@ -355,7 +358,7 @@ button.mod-header { width: 100%; text-align: left; font: inherit; color: inherit
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-xl);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   position: sticky;
   top: 100px;
 
@@ -455,7 +458,7 @@ button.mod-header { width: 100%; text-align: left; font: inherit; color: inherit
 
 .skills-acquired-box {
   background-color: var(--color-surface-2);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 1.75rem;
 
@@ -518,7 +521,7 @@ button.mod-header { width: 100%; text-align: left; font: inherit; color: inherit
 
 .module-card {
   background-color: var(--color-surface-2);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
@@ -649,7 +652,7 @@ button.mod-header { width: 100%; text-align: left; font: inherit; color: inherit
 /* Instructor Full Card */
 .instructor-card-full {
   background-color: var(--color-surface-2);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 2rem;
   display: flex;
@@ -696,32 +699,32 @@ button.mod-header { width: 100%; text-align: left; font: inherit; color: inherit
   --color-primary-light: rgba(94, 234, 212, 0.16);
   margin: 0 0.75rem;
   border-radius: 40px;
-  border: 4px solid rgba(255, 255, 255, 0.6);
-  border-bottom: 4px solid rgba(255, 255, 255, 0.6);
-  box-shadow: var(--shadow-xl), inset 0 4px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl);
   overflow: hidden;
 }
 
 .detail-hero .rating-badge {
   border: 2px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 .pricing-floating-card {
   /* carte claire dans le bandeau sombre : on rétablit les couleurs du thème clair */
   --color-primary: #14b8a6;
   --color-primary-ink: #0f766e;
   --color-primary-light: #ccfbf1;
-  border: 4px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-xl);
   .card-thumb { margin: 8px 8px 0; border-radius: 26px; overflow: hidden; }
 }
 .skills-acquired-box .skills-chips span {
-  border: 2px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   font-weight: 700;
 }
 .modules-count-tag {
-  border: 2px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   font-weight: 700;
 }
@@ -732,7 +735,7 @@ button.mod-header { width: 100%; text-align: left; font: inherit; color: inherit
     white-space: nowrap;
     font-family: var(--font-heading);
     font-weight: 900;
-    box-shadow: var(--clay-inner);
+    box-shadow: none;
   }
 }
 .mod-lessons-list {

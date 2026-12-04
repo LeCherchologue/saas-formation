@@ -27,7 +27,7 @@
         </div>
 
         <div v-if="!myCourses.length" class="empty clay">
-          <span class="empty-ico"><icon-3d name="rocket" :size="56" /></span>
+          <illustration name="adventure-map" :width="180" class="empty-illu" />
           <div>
             <h3>Vous n'avez commencé aucune formation</h3>
             <p>Choisissez une formation ci-dessous : elles sont toutes gratuites.</p>
@@ -124,10 +124,11 @@ import Icon3d from '../components/ui/Icon3d.vue'
 import PaymentModal from '../components/payment/PaymentModal.vue'
 import { Certification, Course, MyCourse, CertificateDetail } from '../api/types'
 import { formatPrice } from '../utils/format'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'DashboardView',
-  components: { AppIcon, Icon3d, PaymentModal },
+  components: { Illustration, AppIcon, Icon3d, PaymentModal },
   setup () {
     const store = useStore()
     const router = useRouter()
@@ -180,6 +181,7 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.empty-illu { width: 180px; flex-shrink: 0; }
 .dashboard { padding-bottom: 4rem; }
 
 .dash-hero {
@@ -189,8 +191,8 @@ export default defineComponent({
   padding: 2.5rem 0;
   border-radius: 40px;
   background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%);
-  border: 4px solid rgba(255, 255, 255, 0.6);
-  box-shadow: var(--shadow-xl), inset 0 4px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl);
   color: #ffffff;
   h1 { color: #ffffff; font-size: clamp(1.8rem, 3.5vw, 2.6rem); margin: 0.75rem 0 0.4rem; }
 }
@@ -200,7 +202,7 @@ export default defineComponent({
 .h-stat {
   min-width: 120px; padding: 1rem 1.25rem; border-radius: var(--radius-lg); text-align: center;
   background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: none;
   strong { display: block; font-family: var(--font-heading); font-weight: 900; font-size: 2rem; color: #5eead4; }
   span { font-size: 0.85rem; color: #cde7e3; }
 }
@@ -216,7 +218,7 @@ export default defineComponent({
 .empty { display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem; }
 .empty-ico, .cert-ico {
   flex-shrink: 0; width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center;
-  background: var(--pastel-lilac); box-shadow: var(--clay-inner);
+  background: var(--pastel-lilac); box-shadow: none;
 }
 .cert-ico { width: 60px; height: 60px; border-radius: 18px; background: var(--pastel-butter); }
 

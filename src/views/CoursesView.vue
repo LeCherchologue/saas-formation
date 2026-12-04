@@ -88,9 +88,7 @@
 
       <!-- Empty State -->
       <div v-else-if="catalogueStatus === 'ok'" class="empty-state">
-        <div class="empty-icon">
-          <app-icon name="search" :size="32" />
-        </div>
+        <illustration name="searching" :width="240" class="empty-illu" />
         <h3>Aucune formation ne correspond à vos critères</h3>
         <p>Essayez d'élargir votre recherche ou de réinitialiser les filtres.</p>
         <button class="btn btn-primary" @click="resetFilters">
@@ -109,10 +107,11 @@ import { CATEGORIES, Course } from '../data/courses'
 import CourseCard from '../components/course/CourseCard.vue'
 import AppIcon from '../components/layout/AppIcon.vue'
 import Icon3d from '../components/ui/Icon3d.vue'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'CoursesView',
-  components: {
+  components: { Illustration,
     CourseCard,
     AppIcon,
     Icon3d
@@ -213,6 +212,7 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.empty-illu { width: 240px; margin: 0 auto 1.5rem; }
 .catalogue-state { padding: 1rem 0; color: var(--color-text-muted); display: flex; gap: 1rem; align-items: center; &.error { color: #991b1b; font-weight: 600; } }
 .courses-page {
   padding-bottom: 5rem;
@@ -390,7 +390,7 @@ export default defineComponent({
   padding: 4rem 1rem;
   background-color: var(--color-surface-2);
   border-radius: var(--radius-xl);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
 
   .empty-icon {
     width: 72px;
@@ -430,29 +430,29 @@ export default defineComponent({
 .catalog-search-box {
   min-height: 56px;
   background-color: var(--color-surface);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-md);
 }
 .cat-chips-scroll .chip-btn {
   min-height: 44px;
   padding-left: 0.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   font-family: var(--font-heading);
   font-weight: 800;
   transition: transform 0.25s var(--ease-bounce), box-shadow 0.2s ease, background-color 0.2s ease;
-  &:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.95); }
-  &.active { border-color: rgba(255, 255, 255, 0.6); box-shadow: var(--shadow-green); }
+  &:hover { transform: translateY(-2px); border-color: var(--color-border); }
+  &.active { border-color: transparent; box-shadow: var(--shadow-green); }
 }
 .extra-filters .select-group select {
   min-height: 44px;
   border-radius: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   background-color: var(--color-surface);
   box-shadow: var(--shadow-sm);
   font-weight: 600;
 }
-.empty-state .empty-icon { border: none; box-shadow: var(--clay-inner); }
+.empty-state .empty-icon { border: none; box-shadow: none; }
 
 @media (max-width: 1024px) {
   .courses-grid {

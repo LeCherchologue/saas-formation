@@ -13,7 +13,7 @@
           <h4>Formations gratuites, certificats officiels</h4>
           <p>Suivez gratuitement toutes nos formations. À la fin du parcours, obtenez votre certificat pour 5 100 FCFA par Airtel Money, Moov Money ou Visa.</p>
         </div>
-        <router-link to="/connexion?mode=register" class="btn btn-outline-green btn-sm">
+        <router-link to="/inscription" class="btn btn-outline-green btn-sm">
           Créer mon compte
         </router-link>
       </div>
@@ -84,7 +84,6 @@
             <li><router-link to="/about">À propos</router-link></li>
             <li><router-link to="/courses">Catalogue complet</router-link></li>
             <li><router-link to="/plans">Tarifs &amp; Formules</router-link></li>
-            <li><router-link to="/businesses">Debugger Entreprises</router-link></li>
             <li><router-link to="/espace">Mon espace apprenant</router-link></li>
             <li><router-link to="/connexion">Se connecter</router-link></li>
           </ul>
@@ -305,21 +304,21 @@ export default defineComponent({ name: 'AppFooter' })
   --color-text-muted: #a9cbc6;
   margin: 2rem 0.75rem 0.75rem;
   border-radius: 40px;
-  border: 4px solid rgba(255, 255, 255, 0.6);
-  border-top: 4px solid rgba(255, 255, 255, 0.6);
-  box-shadow: var(--shadow-xl), inset 0 4px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl);
 }
 .footer-guarantee {
   background: rgba(255, 255, 255, 0.06);
   border: 2px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: none;
 }
 .footer-brand-name { font-family: var(--font-heading); font-weight: 900; }
 .social-btn, .chip {
   border-radius: 14px;
   border: 2px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: none;
 }
 
 @media (max-width: 900px) {

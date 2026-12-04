@@ -55,19 +55,19 @@
         <!-- Fin de parcours -->
         <section v-if="showFinal" class="panel clay final-panel">
           <template v-if="!isComplete">
-            <span class="big-ico"><icon-3d name="target" :size="64" /></span>
+            <illustration name="complete-the-steps" :width="260" class="panel-illu" />
             <h2>Encore {{ parcours.progress.total - parcours.progress.done }} étape(s)</h2>
             <p>La certification se débloque quand toute la formation est terminée.</p>
             <button class="btn btn-primary" @click="goNext">Reprendre où j'en étais</button>
           </template>
           <template v-else-if="cert && cert.status === 'payee'">
-            <span class="big-ico"><icon-3d name="trophy" :size="72" /></span>
+            <illustration name="winner" :width="260" class="panel-illu" />
             <h2>Félicitations, vous êtes certifié !</h2>
             <p>Certificat n° <strong>{{ cert.numero }}</strong> · score moyen {{ cert.score }} %</p>
             <router-link :to="'/certificat/' + cert.numero" class="btn btn-primary btn-lg">Voir mon certificat</router-link>
           </template>
           <template v-else-if="cert">
-            <span class="big-ico"><icon-3d name="medal" :size="72" /></span>
+            <illustration name="certification" :width="260" class="panel-illu" />
             <h2>Formation terminée !</h2>
             <p>Votre certificat est prêt. Réglez la certification pour y accéder.</p>
             <div class="price-tag">{{ formatPrice(cert.price, cert.currency) }}</div>
@@ -80,7 +80,7 @@
 
         <!-- Étape verrouillée -->
         <section v-else-if="current && current.status === 'verrouillee'" class="panel clay locked-panel">
-          <span class="big-ico"><app-icon name="lock" :size="40" /></span>
+          <illustration name="secure-password" :width="220" class="panel-illu" />
           <h2>Étape verrouillée</h2>
           <p>Terminez d'abord <strong>{{ nextAvailable ? nextAvailable.title : 'les étapes précédentes' }}</strong> pour débloquer « {{ current.title }} ».</p>
           <button class="btn btn-primary" @click="goNext">Aller à l'étape en cours</button>
@@ -121,7 +121,7 @@
               <legend><span class="q-num">{{ qi + 1 }}</span> {{ q.question }}</legend>
               <label v-for="(opt, oi) in q.options" :key="oi" class="option"
                      :class="{ selected: answers[q.id] === oi, right: correction(q.id) && correction(q.id).answer === oi }">
-                <input type="radio" :name="'q' + q.id" :value="oi" v-model="answers[q.id]" :disabled="quizResult && quizResult.passed" />
+                <input type="radio" :name="'q' + q.id" :value="oi" v-model="answers[q.id]" :disabled="!!quizResult" />
                 <span>{{ opt }}</span>
               </label>
               <p v-if="correction(q.id) && correction(q.id).explanation" class="explanation">{{ correction(q.id).explanation }}</p>
@@ -134,8 +134,11 @@
             </div>
 
             <div class="panel-actions">
-              <button v-if="!quizResult || !quizResult.passed" type="submit" class="btn btn-primary btn-lg" :disabled="busy || !allAnswered">
-                {{ busy ? 'Correction…' : (quizResult ? 'Réessayer' : 'Valider mes réponses') }}
+              <button v-if="!quizResult" type="submit" class="btn btn-primary btn-lg" :disabled="busy || !allAnswered">
+                {{ busy ? 'Correction…' : 'Valider mes réponses' }}
+              </button>
+              <button v-else-if="!quizResult.passed" type="button" class="btn btn-primary btn-lg" @click="retryQuiz">
+                Réessayer le quiz
               </button>
               <button v-else type="button" class="btn btn-primary btn-lg" @click="goNext">Continuer <app-icon name="arrow-right" :size="16" /></button>
             </div>
@@ -159,7 +162,7 @@
 
           <div v-if="current.status === 'disponible'" class="dropzone" :class="{ over: dragOver }"
                @dragover.prevent="dragOver = true" @dragleave="dragOver = false" @drop.prevent="onDrop">
-            <span class="big-ico small"><app-icon name="upload" :size="26" /></span>
+            <illustration name="add-files" :width="150" class="dz-illu" />
             <p><strong>Déposez votre fichier ici</strong> ou</p>
             <label class="btn btn-secondary">
               Choisir un fichier
@@ -197,10 +200,11 @@ import { learningApi } from '../api'
 import { Parcours, Step, StepType, StepStatus, QuizResult } from '../api/types'
 import { renderMarkdown } from '../utils/markdown'
 import { formatMinutes, formatPrice, formatSize } from '../utils/format'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'LearnPlayerView',
-  components: { AppIcon, Icon3d, PaymentModal },
+  components: { Illustration, AppIcon, Icon3d, PaymentModal },
   setup () {
     const route = useRoute()
     const store = useStore()
@@ -294,6 +298,14 @@ export default defineComponent({
       }
     })
 
+    // Après un échec : on repart d'un quiz vierge (réponses et correction effacées)
+    const retryQuiz = () => {
+      quizResult.value = null
+      actionError.value = ''
+      Object.keys(answers).forEach(k => delete answers[Number(k)])
+      focusContent()
+    }
+
     const correction = (qid: number) => quizResult.value ? quizResult.value.corrections.find(c => c.questionId === qid) : undefined
     const questionClass = (qid: number) => {
       const c = correction(qid)
@@ -338,7 +350,7 @@ export default defineComponent({
     return {
       slug, parcours, loadError, current, nextAvailable, showFinal, busy, actionError, answers, quizResult,
       file, dragOver, showPayment, contentEl, isComplete, cert, threshold, allAnswered, certifLabel,
-      select, openFinal, goNext, completeLesson, submitQuiz, correction, questionClass, onPick, onDrop, upload, onPaid,
+      select, openFinal, goNext, completeLesson, submitQuiz, retryQuiz, correction, questionClass, onPick, onDrop, upload, onPaid,
       iconFor, typeLabel, statusLabel, submissionLabel, render: renderMarkdown, formatMinutes, formatPrice, formatSize
     }
   }
@@ -346,6 +358,8 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.panel-illu { width: 100%; max-width: 260px; margin-bottom: 0.5rem; }
+.dz-illu { width: 150px; }
 .player { min-height: 100vh; display: flex; flex-direction: column; }
 
 .player-topbar {
@@ -376,7 +390,7 @@ export default defineComponent({
 }
 .progress-fill {
   height: 100%; border-radius: var(--radius-full); background: var(--color-primary);
-  box-shadow: inset 0 -2px 0 rgba(4, 47, 46, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: none;
   transition: width 0.5s var(--ease-out);
 }
 
@@ -401,7 +415,7 @@ export default defineComponent({
   padding: 1rem;
   border-radius: var(--radius-lg);
   background: rgba(255, 255, 255, 0.75);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-md);
 }
 .sidebar-hint { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 0.75rem; }
@@ -409,7 +423,7 @@ export default defineComponent({
 .side-module-title { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.95rem; margin-bottom: 0.5rem; }
 .mod-num {
   flex-shrink: 0; width: 28px; height: 28px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  background: var(--pastel-mint); color: var(--color-primary-ink); font-weight: 900; box-shadow: var(--clay-inner);
+  background: var(--pastel-mint); color: var(--color-primary-ink); font-weight: 900; box-shadow: none;
   &.done { background: var(--color-primary); color: var(--color-on-primary); }
 }
 .side-steps { list-style: none; display: grid; gap: 0.35rem; }
@@ -463,7 +477,7 @@ export default defineComponent({
 }
 .takeaways {
   margin-top: 1.5rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg);
-  background: var(--pastel-butter); box-shadow: var(--clay-inner);
+  background: var(--pastel-butter); box-shadow: none;
   h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; color: #854d0e; margin-bottom: 0.6rem; }
   ul { padding-left: 1.2rem; display: grid; gap: 0.35rem; }
 }
@@ -529,7 +543,7 @@ export default defineComponent({
 .final-panel, .locked-panel { text-align: center; display: grid; justify-items: center; gap: 0.75rem; padding: 3rem 2rem; }
 .big-ico {
   width: 104px; height: 104px; border-radius: 30px; display: flex; align-items: center; justify-content: center;
-  background: var(--pastel-butter); box-shadow: var(--clay-inner), var(--shadow-md); color: var(--color-text-secondary);
+  background: var(--pastel-butter); box-shadow: var(--shadow-md); color: var(--color-text-secondary);
   &.small { width: 64px; height: 64px; border-radius: 20px; background: var(--color-surface); }
 }
 .price-tag { font-family: var(--font-heading); font-weight: 900; font-size: 2.4rem; }

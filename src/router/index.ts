@@ -11,9 +11,10 @@ const routes: Array<RouteRecordRaw> = [
   { path: '/courses', name: 'courses', component: () => import(/* webpackChunkName: "courses" */ '../views/CoursesView.vue') },
   { path: '/course/:slug', name: 'course-detail', component: () => import(/* webpackChunkName: "coursedetail" */ '../views/CourseDetailView.vue') },
   { path: '/plans', name: 'plans', component: () => import(/* webpackChunkName: "plans" */ '../views/PlansView.vue') },
-  { path: '/businesses', name: 'businesses', component: () => import(/* webpackChunkName: "business" */ '../views/BusinessView.vue') },
+  { path: '/businesses', redirect: '/' },
 
-  { path: '/connexion', name: 'login', meta: { guest: true }, component: () => import(/* webpackChunkName: "login" */ '../views/LoginView.vue') },
+  { path: '/connexion', name: 'login', meta: { guest: true, layout: 'bare' }, component: () => import(/* webpackChunkName: "login" */ '../views/LoginView.vue') },
+  { path: '/inscription', name: 'register', meta: { guest: true, layout: 'bare' }, component: () => import(/* webpackChunkName: "login" */ '../views/LoginView.vue') },
 
   { path: '/espace', name: 'dashboard', meta: { auth: true }, component: () => import(/* webpackChunkName: "dashboard" */ '../views/DashboardView.vue') },
   { path: '/dashboard', redirect: '/espace' },

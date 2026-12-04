@@ -13,6 +13,7 @@
           Nous avons construit une plateforme où chaque compétence acquise est mesurable, vérifiable et
           reconnue — avec des certificats que les recruteurs peuvent auditer en un clic.
         </p>
+        <illustration name="team" :width="420" class="hero-illu" />
       </div>
     </section>
 
@@ -109,15 +110,15 @@
         <div class="about-cta-card">
           <div class="about-cta-content">
             <h2>Prêt à transformer vos compétences en preuve concrète ?</h2>
-            <p>Rejoignez la communauté Debugger, en tant qu'apprenant ou en tant qu'entreprise.</p>
+            <p>Rejoignez la communauté Debugger : toutes les formations sont gratuites.</p>
           </div>
           <div class="about-cta-btns">
             <router-link to="/courses" class="btn btn-accent btn-lg">
               Explorer le catalogue
               <app-icon name="arrow-right" :size="16" />
             </router-link>
-            <router-link to="/businesses" class="btn btn-ghost-white btn-lg">
-              Solution entreprises
+            <router-link to="/inscription" class="btn btn-ghost-white btn-lg">
+              Créer mon compte
             </router-link>
           </div>
         </div>
@@ -130,10 +131,11 @@
 import { defineComponent } from 'vue'
 import AppIcon from '../components/layout/AppIcon.vue'
 import Icon3d from '../components/ui/Icon3d.vue'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'AboutView',
-  components: { AppIcon, Icon3d },
+  components: { Illustration, AppIcon, Icon3d },
   setup() {
     const stats = [
       { icon: 'users', icon3d: 'rocket', value: '48 200+', label: 'Apprenants actifs' },
@@ -207,6 +209,7 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.hero-illu { margin: 2.5rem auto 0; width: 100%; max-width: 420px; }
 .about-page {
   padding-bottom: 5rem;
 }
@@ -298,7 +301,7 @@ export default defineComponent({
 
 .value-card {
   background-color: var(--color-surface-2);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 2rem 1.5rem;
   transition: border-color 0.2s ease, transform 0.2s ease;
@@ -391,7 +394,7 @@ export default defineComponent({
 
 .team-card {
   background-color: var(--color-surface-2);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 2rem;
   text-align: center;
@@ -479,7 +482,7 @@ export default defineComponent({
 }
 .about-stats .stat-item {
   background-color: var(--color-surface);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   padding: 1rem 1.25rem;
@@ -492,7 +495,7 @@ export default defineComponent({
   border: none;
   border-radius: 18px;
   background-color: var(--pastel-mint);
-  box-shadow: var(--clay-inner), 3px 4px 10px rgba(19, 78, 74, 0.08);
+  box-shadow: none;
 }
 .about-stats .stat-item:nth-child(2) .stat-icon { background-color: var(--pastel-butter); }
 .about-stats .stat-item:nth-child(3) .stat-icon { background-color: var(--pastel-sky); }
@@ -506,9 +509,9 @@ export default defineComponent({
   --color-primary-light: rgba(94, 234, 212, 0.16);
   
   border-radius: 40px;
-  border: 4px solid rgba(255, 255, 255, 0.6);
-  border-bottom: 4px solid rgba(255, 255, 255, 0.6);
-  box-shadow: var(--shadow-xl), inset 0 4px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl);
   overflow: hidden;
 }
 

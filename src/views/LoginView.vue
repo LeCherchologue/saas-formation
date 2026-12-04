@@ -1,209 +1,362 @@
 <template>
-  <div class="auth-page">
-    <div class="container auth-inner">
-      <!-- Argumentaire -->
-      <aside class="auth-pitch">
-        <span class="badge badge-green">Formations 100 % gratuites</span>
-        <h1>Votre espace de formation vous attend.</h1>
-        <p>Créez votre compte en une minute, suivez les formations étape par étape, puis obtenez votre certificat officiel.</p>
-        <ul class="pitch-list">
-          <li><span class="pitch-ico"><icon-3d name="notebook" :size="36" /></span>Toutes les formations du catalogue en accès libre</li>
-          <li><span class="pitch-ico p-sky"><icon-3d name="target" :size="36" /></span>Un parcours guidé : leçons, quiz et exercices de code</li>
-          <li><span class="pitch-ico p-butter"><icon-3d name="medal" :size="36" /></span>Certificat à {{ prixCertif }}, payable par Airtel Money, Moov Money ou Visa</li>
+  <div class="auth">
+    <!-- Panneau illustré (grand écran) -->
+    <aside class="auth-side" aria-hidden="true">
+      <router-link to="/" class="brand" tabindex="-1">
+        <svg viewBox="0 0 56 40" width="40" height="29" fill="none">
+          <path d="M14 8L4 20L14 32" stroke="#134e4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M42 8L52 20L42 32" stroke="#134e4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 6L24 34" stroke="#14b8a6" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span>Debugger</span>
+      </router-link>
+
+      <div class="side-body">
+        <illustration :name="isRegister ? 'join' : 'enter-password'" :width="380" />
+        <h2>{{ isRegister ? 'Apprenez gratuitement, à votre rythme' : 'Reprenez là où vous vous êtes arrêté' }}</h2>
+        <ul class="side-facts">
+          <li><app-icon name="check" :size="16" /> Toutes les formations en accès libre</li>
+          <li><app-icon name="check" :size="16" /> Leçons, quiz et exercices, étape par étape</li>
+          <li><app-icon name="check" :size="16" /> Certificat officiel à 5 100 FCFA en fin de parcours</li>
         </ul>
-      </aside>
+      </div>
+    </aside>
 
-      <!-- Formulaire -->
-      <section class="auth-card clay" aria-labelledby="auth-title">
-        <div class="tabs" role="tablist">
-          <button role="tab" :aria-selected="mode === 'login'" :class="{ active: mode === 'login' }" @click="setMode('login')">Se connecter</button>
-          <button role="tab" :aria-selected="mode === 'register'" :class="{ active: mode === 'register' }" @click="setMode('register')">Créer un compte</button>
-        </div>
+    <!-- Formulaire -->
+    <main class="auth-main">
+      <div class="auth-top">
+        <router-link to="/" class="back"><app-icon name="arrow-left" :size="16" /> Retour au site</router-link>
+      </div>
 
-        <h2 id="auth-title">{{ mode === 'login' ? 'Bon retour parmi nous' : 'Créer mon compte apprenant' }}</h2>
+      <div class="auth-box">
+        <h1>{{ isRegister ? 'Créer un compte' : 'Connexion' }}</h1>
+        <p class="lead">
+          {{ isRegister ? 'Quelques informations suffisent pour commencer.' : 'Connectez-vous pour accéder à votre espace de formation.' }}
+        </p>
 
-        <form @submit.prevent="submit" novalidate>
-          <div v-if="mode === 'register'" class="row-2">
-            <div class="field">
+        <p v-if="apiError" class="alert" role="alert">
+          <app-icon name="alert-triangle" :size="16" /> {{ apiError }}
+        </p>
+
+        <form novalidate @submit.prevent="submit">
+          <div v-if="isRegister" class="row-2">
+            <div class="field" :class="{ invalid: show('prenom') }">
               <label for="prenom">Prénom</label>
-              <input id="prenom" v-model.trim="form.prenom" class="clay-input" autocomplete="given-name" required />
+              <input id="prenom" v-model.trim="form.prenom" autocomplete="given-name"
+                     :aria-invalid="show('prenom')" :aria-describedby="show('prenom') ? 'prenom-err' : undefined"
+                     @blur="touch('prenom')" />
+              <p v-if="show('prenom')" id="prenom-err" class="err">{{ errors.prenom }}</p>
             </div>
-            <div class="field">
+            <div class="field" :class="{ invalid: show('nom') }">
               <label for="nom">Nom</label>
-              <input id="nom" v-model.trim="form.nom" class="clay-input" autocomplete="family-name" required />
+              <input id="nom" v-model.trim="form.nom" autocomplete="family-name"
+                     :aria-invalid="show('nom')" :aria-describedby="show('nom') ? 'nom-err' : undefined"
+                     @blur="touch('nom')" />
+              <p v-if="show('nom')" id="nom-err" class="err">{{ errors.nom }}</p>
             </div>
           </div>
 
-          <div class="field">
+          <div class="field" :class="{ invalid: show('email') }">
             <label for="email">Adresse email</label>
-            <input id="email" v-model.trim="form.email" type="email" class="clay-input" autocomplete="email" required />
+            <input id="email" v-model.trim="form.email" type="email" inputmode="email" autocomplete="email"
+                   placeholder="vous@exemple.com"
+                   :aria-invalid="show('email')" :aria-describedby="show('email') ? 'email-err' : undefined"
+                   @blur="touch('email')" />
+            <p v-if="show('email')" id="email-err" class="err">{{ errors.email }}</p>
           </div>
 
-          <div class="field">
+          <div class="field" :class="{ invalid: show('password') }">
             <label for="password">Mot de passe</label>
-            <input id="password" v-model="form.password" type="password" class="clay-input"
-                   :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" required
-                   :aria-describedby="mode === 'register' ? 'pwd-help' : undefined" />
-            <small v-if="mode === 'register'" id="pwd-help" class="help">8 caractères minimum.</small>
+            <div class="pwd">
+              <input id="password" v-model="form.password" :type="showPwd ? 'text' : 'password'"
+                     :autocomplete="isRegister ? 'new-password' : 'current-password'"
+                     :aria-invalid="show('password')"
+                     :aria-describedby="isRegister ? 'pwd-help' : (show('password') ? 'pwd-err' : undefined)"
+                     @blur="touch('password')" />
+              <button type="button" class="pwd-toggle" :aria-pressed="showPwd"
+                      :aria-label="showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                      @click="showPwd = !showPwd">
+                <app-icon :name="showPwd ? 'eye' : 'lock'" :size="16" />
+                <span>{{ showPwd ? 'Masquer' : 'Afficher' }}</span>
+              </button>
+            </div>
+            <p v-if="show('password')" id="pwd-err" class="err">{{ errors.password }}</p>
+            <div v-if="isRegister" id="pwd-help" class="strength" :class="'s' + strength">
+              <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>{{ strengthLabel }}</span>
+            </div>
           </div>
 
-          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+          <div v-if="isRegister" class="field" :class="{ invalid: show('confirm') }">
+            <label for="confirm">Confirmer le mot de passe</label>
+            <input id="confirm" v-model="form.confirm" :type="showPwd ? 'text' : 'password'" autocomplete="new-password"
+                   :aria-invalid="show('confirm')" :aria-describedby="show('confirm') ? 'confirm-err' : undefined"
+                   @blur="touch('confirm')" />
+            <p v-if="show('confirm')" id="confirm-err" class="err">{{ errors.confirm }}</p>
+          </div>
 
-          <button type="submit" class="btn btn-primary btn-block btn-lg" :disabled="loading">
-            {{ loading ? 'Patientez…' : (mode === 'login' ? 'Se connecter' : 'Créer mon compte') }}
+          <button type="submit" class="btn btn-primary btn-lg btn-block" :disabled="loading">
+            {{ loading ? 'Patientez…' : (isRegister ? 'Créer mon compte' : 'Se connecter') }}
           </button>
         </form>
 
         <p class="switch">
-          <template v-if="mode === 'login'">Pas encore de compte ? <button class="link" @click="setMode('register')">Inscrivez-vous gratuitement</button></template>
-          <template v-else>Déjà inscrit ? <button class="link" @click="setMode('login')">Connectez-vous</button></template>
+          <template v-if="isRegister">
+            Déjà inscrit ? <router-link :to="{ name: 'login', query: route.query }">Se connecter</router-link>
+          </template>
+          <template v-else>
+            Pas encore de compte ? <router-link :to="{ name: 'register', query: route.query }">Créer un compte gratuitement</router-link>
+          </template>
         </p>
-      </section>
-    </div>
+      </div>
+    </main>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, reactive, ref, computed } from 'vue'
+import { defineComponent, reactive, ref, computed, watch } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
-import Icon3d from '../components/ui/Icon3d.vue'
-import { formatPrice } from '../utils/format'
+import AppIcon from '../components/layout/AppIcon.vue'
+import Illustration from '../components/ui/Illustration.vue'
+
+type Field = 'prenom' | 'nom' | 'email' | 'password' | 'confirm'
 
 export default defineComponent({
   name: 'LoginView',
-  components: { Icon3d },
+  components: { AppIcon, Illustration },
   setup () {
     const store = useStore()
     const route = useRoute()
     const router = useRouter()
-    const mode = ref<'login' | 'register'>(route.query.mode === 'register' ? 'register' : 'login')
-    const form = reactive({ prenom: '', nom: '', email: '', password: '' })
-    const error = ref('')
-    const loading = ref(false)
 
-    const prixCertif = computed(() => {
-      const c = store.state.catalogue[0]
-      return formatPrice(c ? c.certificationPrice : 5100)
+    const isRegister = computed(() => route.name === 'register')
+    const form = reactive({ prenom: '', nom: '', email: '', password: '', confirm: '' })
+    const touched = reactive<Record<Field, boolean>>({ prenom: false, nom: false, email: false, password: false, confirm: false })
+    const submitted = ref(false)
+    const showPwd = ref(false)
+    const loading = ref(false)
+    const apiError = ref('')
+
+    // On repart d'un formulaire propre quand on passe de connexion à inscription
+    watch(isRegister, () => {
+      submitted.value = false
+      apiError.value = ''
+      ;(Object.keys(touched) as Field[]).forEach(k => { touched[k] = false })
     })
 
-    const setMode = (m: 'login' | 'register') => { mode.value = m; error.value = '' }
+    const strength = computed(() => {
+      const p = form.password
+      if (!p) return 0
+      let s = p.length >= 8 ? 1 : 0
+      if (s && /[A-Z]/.test(p) && /[a-z]/.test(p)) s++
+      if (s && /[0-9\W]/.test(p) && p.length >= 10) s++
+      return s
+    })
+    const strengthLabel = computed(() => ['8 caractères minimum', 'Mot de passe correct', 'Bon mot de passe', 'Mot de passe solide'][strength.value])
 
-    const validate = (): string => {
-      if (mode.value === 'register' && (!form.prenom || !form.nom)) return 'Indiquez votre prénom et votre nom.'
-      if (!/^\S+@\S+\.\S+$/.test(form.email)) return 'Adresse email invalide.'
-      if (mode.value === 'register' && form.password.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères.'
-      if (!form.password) return 'Saisissez votre mot de passe.'
-      return ''
-    }
+    const errors = computed(() => {
+      const e: Partial<Record<Field, string>> = {}
+      if (isRegister.value) {
+        if (!form.prenom) e.prenom = 'Indiquez votre prénom.'
+        if (!form.nom) e.nom = 'Indiquez votre nom.'
+      }
+      if (!form.email) e.email = 'Indiquez votre adresse email.'
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email)) e.email = 'Adresse email invalide (ex. vous@exemple.com).'
+      if (!form.password) e.password = 'Saisissez votre mot de passe.'
+      else if (isRegister.value && form.password.length < 8) e.password = 'Le mot de passe doit contenir au moins 8 caractères.'
+      if (isRegister.value && form.confirm !== form.password) e.confirm = 'Les deux mots de passe ne correspondent pas.'
+      return e
+    })
+
+    const touch = (f: Field) => { touched[f] = true }
+    const show = (f: Field) => !!errors.value[f] && (touched[f] || submitted.value)
 
     const submit = async () => {
-      error.value = validate()
-      if (error.value) return
+      submitted.value = true
+      apiError.value = ''
+      const first = (['prenom', 'nom', 'email', 'password', 'confirm'] as Field[]).find(f => errors.value[f])
+      if (first) {
+        const el = document.getElementById(first)
+        if (el) el.focus()
+        return
+      }
       loading.value = true
       try {
-        if (mode.value === 'login') {
-          await store.dispatch('login', { email: form.email, password: form.password })
+        if (isRegister.value) {
+          await store.dispatch('register', { prenom: form.prenom, nom: form.nom, email: form.email, password: form.password })
         } else {
-          await store.dispatch('register', { ...form })
+          await store.dispatch('login', { email: form.email, password: form.password })
         }
         const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : ''
         router.replace(redirect || (store.getters.isAdmin ? '/admin' : '/espace'))
       } catch (e: any) {
-        error.value = e.message
+        apiError.value = e.status === 401 ? 'Email ou mot de passe incorrect.' : e.message
       } finally {
         loading.value = false
       }
     }
 
-    return { mode, form, error, loading, submit, setMode, prixCertif }
+    return { route, isRegister, form, errors, show, touch, showPwd, loading, apiError, submit, strength, strengthLabel }
   }
 })
 </script>
 
 <style scoped lang="scss">
-.auth-page { padding: 3rem 0 5rem; }
-.auth-inner {
+.auth {
+  min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 460px;
-  gap: 4rem;
+  grid-template-columns: minmax(380px, 1fr) minmax(0, 1.1fr);
+  background: var(--color-surface);
+}
+
+/* Panneau illustré */
+.auth-side {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 3rem;
+  background: #e8f6f3;
+}
+.brand {
+  display: inline-flex;
   align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 1.3rem;
 }
-
-.auth-pitch {
-  h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 1rem 0; text-wrap: balance; }
-  p { color: var(--color-text-secondary); font-size: 1.1rem; max-width: 520px; }
+.side-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 440px;
+  margin: 0 auto;
+  .illustration { width: 100%; max-width: 380px; margin: 0 auto 2.5rem; }
+  h2 { font-size: 1.6rem; margin-bottom: 1rem; text-wrap: balance; }
 }
-.pitch-list {
+.side-facts {
   list-style: none;
-  margin-top: 2rem;
   display: grid;
-  gap: 1rem;
-  li { display: flex; align-items: center; gap: 1rem; font-weight: 600; }
-}
-.pitch-ico {
-  width: 56px; height: 56px; border-radius: 18px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--pastel-mint); box-shadow: var(--clay-inner), 3px 4px 10px rgba(19, 78, 74, 0.08);
-  &.p-sky { background: var(--pastel-sky); }
-  &.p-butter { background: var(--pastel-butter); }
+  gap: 0.6rem;
+  li { display: flex; align-items: center; gap: 0.6rem; color: var(--color-text-secondary); font-weight: 500; }
+  .app-icon { color: var(--color-primary-ink); }
 }
 
-.auth-card {
-  padding: 2rem;
-  border-width: 4px;
-  box-shadow: var(--shadow-xl);
-  h2 { font-size: 1.4rem; margin: 1.5rem 0 1.25rem; }
+/* Formulaire */
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.5rem;
 }
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 6px;
-  background: var(--color-surface-3);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-pressed);
-  button {
-    min-height: 44px;
-    border-radius: 12px;
-    font-family: var(--font-heading);
-    font-weight: 800;
-    color: var(--color-text-secondary);
-    transition: background-color 0.2s ease, color 0.2s ease;
-    &.active { background: var(--color-surface); color: var(--color-primary-ink); box-shadow: var(--shadow-sm); }
-  }
+.auth-top { display: flex; justify-content: flex-end; }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  &:hover { color: var(--color-primary-ink); }
 }
-form { display: grid; gap: 1rem; }
+.auth-box {
+  flex: 1;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 0;
+  h1 { font-size: 2rem; margin-bottom: 0.4rem; }
+}
+.lead { color: var(--color-text-secondary); margin-bottom: 1.75rem; }
+
+form { display: grid; gap: 1.1rem; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
 .field {
   display: grid;
+  gap: 0.4rem;
+  label { font-weight: 600; font-size: 0.92rem; }
+  input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 0.95rem;
+    font-size: 1rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid #c9d8d5;
+    border-radius: var(--radius-md);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    &::placeholder { color: #8aa19d; }
+    &:hover { border-color: #9fb7b3; }
+    &:focus { outline: none; border-color: var(--color-primary-dark); box-shadow: 0 0 0 3px var(--color-primary-glow); }
+  }
+  &.invalid input { border-color: #dc2626; &:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); } }
+}
+.err { color: #b91c1c; font-size: 0.85rem; font-weight: 500; }
+
+.pwd {
+  position: relative;
+  input { padding-right: 7rem; }
+}
+.pwd-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  min-height: 36px;
+  padding: 0 0.7rem;
+  display: inline-flex;
+  align-items: center;
   gap: 0.35rem;
-  label { font-weight: 700; font-size: 0.9rem; }
-  input { min-height: 48px; padding: 0 1rem; font-size: 1rem; }
-}
-.help { color: var(--color-text-muted); font-size: 0.82rem; }
-.form-error {
-  background: #fee2e2;
-  color: #991b1b;
   border-radius: var(--radius-sm);
-  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  font-size: 0.9rem;
-}
-.switch {
-  margin-top: 1.25rem;
-  text-align: center;
   color: var(--color-text-secondary);
+  &:hover { background: var(--color-surface-3); color: var(--color-text); }
+}
+
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  .bars { display: inline-flex; gap: 4px; }
+  i { width: 28px; height: 4px; border-radius: 2px; background: var(--color-border); }
+  &.s1 i:nth-child(-n+1), &.s2 i:nth-child(-n+2), &.s3 i:nth-child(-n+3) { background: var(--color-primary); }
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #991b1b;
+  font-weight: 600;
   font-size: 0.92rem;
 }
-.link { color: var(--color-primary-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.btn-block { margin-top: 0.4rem; }
+
+.switch {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+  a { color: var(--color-primary-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+}
 
 @media (max-width: 900px) {
-  .auth-inner { grid-template-columns: 1fr; gap: 2rem; }
-  .auth-pitch { order: 2; }
+  .auth { grid-template-columns: 1fr; }
+  .auth-side { display: none; }
 }
 @media (max-width: 480px) {
   .row-2 { grid-template-columns: 1fr; }
-  .auth-card { padding: 1.5rem; }
+  .auth-box h1 { font-size: 1.7rem; }
 }
 </style>

@@ -1,10 +1,10 @@
 <template>
   <div id="app" class="app-root">
-    <app-navbar v-if="!isLearnRoute" />
-    <main class="main-body" :class="{ 'lms-mode': isLearnRoute }">
+    <app-navbar v-if="!isBare" />
+    <main class="main-body" :class="{ 'lms-mode': isBare }">
       <router-view />
     </main>
-    <app-footer v-if="!isLearnRoute" />
+    <app-footer v-if="!isBare" />
   </div>
 </template>
 
@@ -23,12 +23,12 @@ export default defineComponent({
   setup() {
     const route = useRoute()
 
-    const isLearnRoute = computed(() => {
-      return route.path.startsWith('/learn/')
-    })
+    // Pages plein écran, sans barre de navigation ni pied de page :
+    // le lecteur de formation et les pages de connexion / inscription.
+    const isBare = computed(() => route.path.startsWith('/learn/') || route.meta.layout === 'bare')
 
     return {
-      isLearnRoute
+      isBare
     }
   }
 })

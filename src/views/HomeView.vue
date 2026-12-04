@@ -27,7 +27,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               Explorer les formations
             </router-link>
-            <router-link :to="$store.getters.isAuthenticated ? '/espace' : '/connexion?mode=register'" class="btn btn-secondary btn-lg">
+            <router-link :to="$store.getters.isAuthenticated ? '/espace' : '/inscription'" class="btn btn-secondary btn-lg">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               {{ $store.getters.isAuthenticated ? 'Mon espace' : 'Créer mon compte gratuit' }}
             </router-link>
@@ -47,59 +47,18 @@
           </div>
         </div>
 
-        <!-- Hero right: floating card with live hours customizer -->
-        <div class="hero-right">
-          <div class="hero-card">
-          <span class="hero-float f-1" aria-hidden="true"><icon-3d name="trophy" :size="72" /></span>
-          <span class="hero-float f-2" aria-hidden="true"><icon-3d name="rocket" :size="64" /></span>
-            <div class="hero-card-top-badge">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              Formation gratuite · Nouveau
-            </div>
-
-            <div class="card-course-pick" @click="$router.push('/course/developpement-application-web')">
-              <div class="pick-icon-wrap">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              </div>
-              <div class="pick-text">
-                <span class="pick-cat">Développement d'Application Web</span>
-                <span class="pick-meta">HTML · CSS · JavaScript · 24 h</span>
-              </div>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-            </div>
-
-            <div class="card-hour-widget">
-              <div class="widget-header">
-                <span>Votre parcours</span>
-                <span class="hours-tag">4 étapes</span>
-              </div>
-              <ol class="mini-steps">
-                <li v-for="(p, i) in heroSteps" :key="p" :class="{ first: i === 0 }">
-                  <span class="ms-dot">{{ i + 1 }}</span>{{ p }}
-                </li>
-              </ol>
-            </div>
-
-            <router-link to="/course/developpement-application-web" class="btn btn-primary btn-block">
-              Commencer gratuitement →
-            </router-link>
-
-            <div class="card-security-note">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              Certificat officiel 5 100 FCFA · Airtel Money, Moov Money, Visa
-            </div>
-          </div>
+        <!-- Illustration + formation à la une -->
+        <div class="hero-right hero-visual">
+          <illustration name="continuous-learning" :width="520" />
+          <router-link to="/course/developpement-application-web" class="featured-chip">
+            <span class="fc-ico"><app-icon name="code" :size="18" /></span>
+            <span class="fc-text">
+              <strong>Nouveau : Développement d'Application Web</strong>
+              <small>HTML · CSS · JavaScript · projet final</small>
+            </span>
+            <app-icon name="arrow-right" :size="16" />
+          </router-link>
         </div>
-      </div>
-
-      <!-- Code terminal decoration -->
-      <div class="terminal-deco" aria-hidden="true">
-        <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-        <code class="term-code">
-          <span class="c-gray">// Debugger Formation — Lancez votre progression</span><br />
-          <span class="c-green">const</span> <span class="c-blue">formation</span> = <span class="c-green">new</span> <span class="c-text">Formation</span>(<span class="c-yellow">'Développement Web'</span>);<br />
-          <span class="c-blue">formation</span>.<span class="c-text">suivreEtapes</span>().<span class="c-text">deposerProjet</span>().<span class="c-text">getCertified</span>();
-        </code>
       </div>
     </section>
 
@@ -218,32 +177,21 @@
       </div>
     </section>
 
-    <!-- ======== B2B CTA BANNER ======== -->
-    <section class="b2b-banner-section">
+    <!-- ======== CERTIFICAT ======== -->
+    <section class="cta-banner-section">
       <div class="container">
-        <div class="b2b-card">
-          <div class="b2b-content">
-            <span class="badge badge-yellow">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-              Solution Entreprises
-            </span>
-            <h2>Former vos équipes avec Debugger Business</h2>
-            <p>Catalogue illimité, tableau de bord RH, certifications cobrandées et account manager dédié pour des équipes de 5 à 5 000 personnes.</p>
-            <div class="b2b-btns">
-              <router-link to="/businesses" class="btn btn-accent btn-lg">Découvrir l'offre B2B →</router-link>
-              <router-link to="/plans" class="btn btn-secondary btn-lg">Voir les tarifs équipes</router-link>
+        <div class="cta-card">
+          <div class="cta-content">
+            <span class="badge badge-yellow">Certificat officiel</span>
+            <h2>Terminez une formation, obtenez votre certificat</h2>
+            <p>Les formations sont gratuites. Une fois toutes les étapes validées, réglez 5 100 FCFA par Airtel Money, Moov Money ou Visa et téléchargez votre certificat.</p>
+            <div class="cta-btns">
+              <router-link to="/inscription" class="btn btn-accent btn-lg">Créer mon compte gratuit →</router-link>
+              <router-link to="/plans" class="btn btn-secondary btn-lg">Voir les tarifs</router-link>
             </div>
           </div>
-          <div class="b2b-visual" aria-hidden="true">
-            <!-- Decorative code terminal mockup -->
-            <div class="mini-terminal">
-              <div class="mt-bar"><span></span><span></span><span></span></div>
-              <pre class="mt-code"><span style="color:#5a7085">// Team analytics</span>
-<span style="color:#14b8a6">const</span> <span style="color:#22d3ee">team</span> = <span style="color:#a78bfa">await</span> debugger.<span style="color:#e8edf2">getTeam</span>();
-<span style="color:#e8edf2">team</span>.<span style="color:#14b8a6">forEach</span>(user => {
-  <span style="color:#e8edf2">console</span>.<span style="color:#facc15">log</span>(<span style="color:#14b8a6">`</span><span style="color:#facc15">${user.name}</span><span style="color:#14b8a6"> ✓ certified`</span>);
-});</pre>
-            </div>
+          <div class="cta-visual">
+            <illustration name="certificate" :width="360" />
           </div>
         </div>
       </div>
@@ -258,10 +206,12 @@ import { useStore } from 'vuex'
 import { Course } from '../data/courses'
 import CourseCard from '../components/course/CourseCard.vue'
 import Icon3d from '../components/ui/Icon3d.vue'
+import AppIcon from '../components/layout/AppIcon.vue'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'HomeView',
-  components: { CourseCard, Icon3d },
+  components: { Illustration, AppIcon, CourseCard, Icon3d },
   setup() {
     const store = useStore()
     const activeCat = ref('all')
@@ -368,6 +318,29 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.hero-visual {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  .illustration { width: 100%; max-width: 520px; }
+}
+.featured-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 440px;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .fc-ico { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--pastel-mint); color: var(--color-primary-ink); flex-shrink: 0; }
+  .fc-text { flex: 1; display: grid; strong { font-size: 0.92rem; } small { color: var(--color-text-muted); } }
+}
+.cta-visual { display: flex; justify-content: center; .illustration { width: 100%; max-width: 360px; } }
 .mini-steps {
   list-style: none;
   display: grid;
@@ -938,10 +911,10 @@ export default defineComponent({
   }
 }
 
-/* ===== B2B BANNER ===== */
-.b2b-banner-section { padding: 0 0 5rem 0; }
+/* ===== BANNIÈRE CERTIFICAT ===== */
+.cta-banner-section { padding: 0 0 5rem 0; }
 
-.b2b-card {
+.cta-card {
   background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
   border: var(--border-w) solid var(--color-border-medium);
   border-radius: var(--radius-xl);
@@ -964,7 +937,7 @@ export default defineComponent({
     background: radial-gradient(circle, rgba(20, 184, 166, 0.08) 0%, transparent 70%);
   }
 
-  .b2b-content {
+  .cta-content {
     h2 {
       font-size: 2.2rem;
       color: var(--color-text);
@@ -978,7 +951,7 @@ export default defineComponent({
     }
   }
 
-  .b2b-btns {
+  .cta-btns {
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
@@ -1039,15 +1012,15 @@ export default defineComponent({
 }
 
 .hero-pill {
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 2px 3px 8px rgba(19, 78, 74, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--color-border);
+  box-shadow: none;
 }
 
 /* Carte de droite du hero : bloc clay flottant + icônes 3D décoratives */
 .hero-card {
-  border: 4px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-xl);
-  transform: rotate(1deg);
+  transform: none;
   transition: transform 0.4s var(--ease-bounce);
   &:hover { transform: rotate(0deg) translateY(-4px); }
 }
@@ -1062,7 +1035,7 @@ export default defineComponent({
   height: 96px;
   border-radius: 28px;
   background-color: var(--pastel-butter);
-  border: 4px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-lg);
   animation: float 5s ease-in-out infinite;
   &.f-1 { top: -40px; right: -28px; transform: rotate(8deg); }
@@ -1084,7 +1057,7 @@ export default defineComponent({
 
 .terminal-deco,
 .mini-terminal {
-  border: 4px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
 }
@@ -1098,17 +1071,17 @@ export default defineComponent({
 .stats-inner { gap: 1.25rem; }
 .stat-item {
   background-color: var(--color-surface);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   padding: 1rem 1.25rem;
-  &:last-child { border-right: 3px solid rgba(255, 255, 255, 0.95); }
+  &:last-child { border-right: 1px solid var(--color-border); }
   .stat-icon {
     width: 56px;
     height: 56px;
     border: none;
     border-radius: var(--radius-md);
-    box-shadow: var(--clay-inner);
+    box-shadow: none;
   }
   &:nth-child(2) .stat-icon { background-color: var(--pastel-butter); }
   &:nth-child(3) .stat-icon { background-color: var(--pastel-lilac); }
@@ -1120,13 +1093,13 @@ export default defineComponent({
 .why-card,
 .step-card {
   background-color: var(--color-surface);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-md);
   transition: transform 0.35s var(--ease-bounce), box-shadow 0.3s ease;
   &::before { display: none; }
   &:hover {
-    border-color: rgba(255, 255, 255, 0.95);
-    transform: translateY(-8px);
+    border-color: var(--color-border);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
 }
@@ -1137,7 +1110,7 @@ export default defineComponent({
   border: none;
   border-radius: 22px;
   background-color: var(--pastel-mint);
-  box-shadow: 4px 6px 12px rgba(19, 78, 74, 0.10), var(--clay-inner);
+  box-shadow: none;
 }
 .why-card:nth-child(2) .why-icon, .step-card:nth-child(2) .step-icon-box { background-color: var(--pastel-sky); }
 .why-card:nth-child(3) .why-icon, .step-card:nth-child(3) .step-icon-box { background-color: var(--pastel-lilac); }
@@ -1162,24 +1135,24 @@ export default defineComponent({
 .cat-chip {
   min-height: 44px;
   padding: 0.35rem 1.1rem 0.35rem 0.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   font-family: var(--font-heading);
   font-weight: 800;
   transition: transform 0.25s var(--ease-bounce), box-shadow 0.2s ease, background-color 0.2s ease;
-  &:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.95); background-color: var(--color-surface); }
+  &:hover { transform: translateY(-2px); border-color: var(--color-border); background-color: var(--color-surface); }
   &.active {
     background-color: var(--color-primary);
-    border-color: rgba(255, 255, 255, 0.6);
+    border-color: transparent;
     color: var(--color-on-primary);
     box-shadow: var(--shadow-green);
   }
 }
 
-/* Bannière B2B */
-.b2b-card {
+/* Bannière certificat */
+.cta-card {
   background: linear-gradient(135deg, var(--pastel-lilac) 0%, var(--pastel-sky) 55%, var(--pastel-mint) 100%);
-  border: 4px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-xl);
   &::before { display: none; }
 }
@@ -1195,7 +1168,7 @@ export default defineComponent({
   .why-cards { grid-template-columns: 1fr; }
   .courses-grid { grid-template-columns: repeat(2, 1fr); }
   .steps-grid { grid-template-columns: repeat(2, 1fr); }
-  .b2b-card { grid-template-columns: 1fr; }
+  .cta-card { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
@@ -1203,6 +1176,6 @@ export default defineComponent({
   .courses-grid { grid-template-columns: 1fr; }
   .steps-grid { grid-template-columns: 1fr; }
   .stats-inner { grid-template-columns: 1fr; }
-  .b2b-card { padding: 2rem 1.5rem; }
+  .cta-card { padding: 2rem 1.5rem; }
 }
 </style>

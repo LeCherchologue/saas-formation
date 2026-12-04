@@ -1,39 +1,5 @@
 <template>
   <div class="header-wrapper">
-    <!-- Top bar: audience tabs + language -->
-    <div class="top-bar">
-      <div class="container top-bar-inner">
-        <div class="audience-tabs">
-          <router-link to="/" class="audience-tab" :class="{ active: !isBiz }">
-            <!-- User icon SVG -->
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-            </svg>
-            Pour particuliers
-          </router-link>
-          <router-link to="/businesses" class="audience-tab" :class="{ active: isBiz }">
-            <!-- Building icon SVG -->
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
-            </svg>
-            Entreprises
-            <span class="b2b-chip">B2B</span>
-          </router-link>
-        </div>
-        <div class="top-bar-right">
-          <!-- Globe SVG -->
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-          </svg>
-          <select :value="selectedLanguage" @change="changeLang($event)" class="lang-select">
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-            <option value="es">Español</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
     <!-- Main Nav -->
     <header class="main-header" :class="{ scrolled: isScrolled }">
       <div class="container nav-inner">
@@ -92,13 +58,6 @@
             </svg>
             Tarifs
           </router-link>
-          <router-link to="/businesses" class="nav-link" @click="mobileOpen = false">
-            <!-- Briefcase icon -->
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-            </svg>
-            Entreprises
-          </router-link>
           <router-link v-if="isAdmin" to="/admin" class="nav-link" @click="mobileOpen = false">
             <!-- Shield check icon -->
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -114,7 +73,7 @@
             </template>
             <template v-else>
               <router-link to="/connexion" class="btn btn-secondary btn-sm" @click="mobileOpen = false">Se connecter</router-link>
-              <router-link to="/connexion?mode=register" class="btn btn-primary btn-sm" @click="mobileOpen = false">Créer un compte</router-link>
+              <router-link to="/inscription" class="btn btn-primary btn-sm" @click="mobileOpen = false">Créer un compte</router-link>
             </template>
           </div>
         </nav>
@@ -134,7 +93,7 @@
           </template>
           <template v-else>
             <router-link to="/connexion" class="nav-link desktop-only">Se connecter</router-link>
-            <router-link to="/connexion?mode=register" class="btn btn-primary btn-sm desktop-only">Créer un compte</router-link>
+            <router-link to="/inscription" class="btn btn-primary btn-sm desktop-only">Créer un compte</router-link>
           </template>
           <button class="mobile-menu-btn" @click="mobileOpen = !mobileOpen" aria-label="Menu">
             <svg v-if="!mobileOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -167,8 +126,6 @@ export default defineComponent({
     const search = ref('')
     const searchFocused = ref(false)
 
-    const isBiz = computed(() => route.path.startsWith('/businesses'))
-    const selectedLanguage = computed(() => store.state.selectedLanguage)
     const user = computed(() => store.state.user)
     const isAdmin = computed(() => store.getters.isAdmin)
     const spaceLink = computed(() => isAdmin.value ? '/admin' : '/espace')
@@ -183,9 +140,6 @@ export default defineComponent({
     onMounted(() => window.addEventListener('scroll', onScroll))
     onUnmounted(() => window.removeEventListener('scroll', onScroll))
 
-    const changeLang = (e: Event) => {
-      store.commit('SET_LANGUAGE', (e.target as HTMLSelectElement).value)
-    }
     const handleSearch = () => {
       if (!search.value.trim()) return
       store.commit('SET_SEARCH_QUERY', search.value)
@@ -193,7 +147,7 @@ export default defineComponent({
       mobileOpen.value = false
     }
 
-    return { isScrolled, mobileOpen, search, searchFocused, isBiz, selectedLanguage, user, isAdmin, spaceLink, spaceLabel, logout, changeLang, handleSearch }
+    return { isScrolled, mobileOpen, search, searchFocused, user, isAdmin, spaceLink, spaceLabel, logout, handleSearch }
   }
 })
 </script>
@@ -212,74 +166,11 @@ export default defineComponent({
   width: 100%;
 }
 
-/* Top bar */
-.top-bar {
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  height: 36px;
-  display: flex;
-  align-items: center;
-}
 
-.top-bar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 
-.audience-tabs {
-  display: flex;
-  height: 36px;
-}
 
-.audience-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 100%;
-  padding: 0 1rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  border-bottom: 2px solid transparent;
-  transition: all 0.2s ease;
-  svg { stroke: currentColor; }
 
-  &:hover { color: var(--color-text-secondary); }
 
-  &.active {
-    color: var(--color-primary-ink);
-    border-bottom-color: var(--color-primary);
-  }
-}
-
-.b2b-chip {
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-ink);
-  font-size: 0.6rem;
-  font-weight: 800;
-  padding: 0.1rem 0.4rem;
-  border-radius: 4px;
-  letter-spacing: 0.06em;
-}
-
-.top-bar-right {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--color-text-muted);
-
-  .lang-select {
-    background: transparent;
-    border: none;
-    color: var(--color-text-secondary);
-    font-size: 0.78rem;
-    cursor: pointer;
-    outline: none;
-
-    option { background: var(--color-surface); color: var(--color-text); }
-  }
-}
 
 /* Main header */
 .main-header {
@@ -438,10 +329,6 @@ export default defineComponent({
 /* =====================================================================
    THÈME CLAY — barre de navigation flottante
    ===================================================================== */
-.top-bar {
-  background-color: transparent;
-  border-bottom: none;
-}
 .main-header {
   background-color: transparent;
   border-bottom: none;
@@ -457,7 +344,7 @@ export default defineComponent({
   padding: 0 0.75rem 0 1.1rem;
   background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(14px);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: 22px;
   box-shadow: var(--shadow-md);
 }
@@ -481,13 +368,11 @@ export default defineComponent({
   &:hover { background-color: var(--color-surface-3); transform: translateY(-1px); }
   &.router-link-active {
     background-color: var(--pastel-mint);
-    box-shadow: var(--clay-inner), 2px 3px 8px rgba(19, 78, 74, 0.08);
+    box-shadow: none;
   }
 }
-.audience-tab { font-family: var(--font-heading); font-weight: 800; }
-.b2b-chip { border-radius: var(--radius-full); }
 .mobile-menu-btn {
-  border: 2px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   box-shadow: var(--shadow-sm);
 }
@@ -506,7 +391,7 @@ export default defineComponent({
     flex-direction: column;
     align-items: flex-start;
     position: fixed;
-    top: 112px;
+    top: 84px;
     left: 0;
     width: 100%;
     background-color: var(--color-surface);

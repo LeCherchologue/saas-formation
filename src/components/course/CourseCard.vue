@@ -307,12 +307,12 @@ export default defineComponent({
    THÈME CLAY — carte de formation
    ===================================================================== */
 .course-card {
-  border: 4px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-md);
   transition: transform 0.35s var(--ease-bounce), box-shadow 0.3s ease;
   &:hover {
-    transform: translateY(-8px) rotate(-0.4deg);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
 }
@@ -325,19 +325,19 @@ export default defineComponent({
 .duration-badge,
 .highlight-chip {
   border-radius: var(--radius-full);
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--color-border);
   font-family: var(--font-heading);
   font-weight: 800;
 }
 .highlight-chip {
   background-color: var(--color-achievement);
   color: #431407;
-  border-color: rgba(255, 255, 255, 0.6);
+  border-color: transparent;
 }
 .course-title { font-family: var(--font-heading); font-weight: 800; }
 .skill-tag {
   background-color: var(--pastel-mint);
-  border: 2px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   color: var(--color-primary-ink);
   border-radius: var(--radius-full);
   font-weight: 700;

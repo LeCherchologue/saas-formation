@@ -6,14 +6,14 @@
       <p v-if="loading" class="state">Chargement du certificat…</p>
 
       <div v-else-if="needsPayment" class="state-card clay">
-        <span class="state-ico"><icon-3d name="medal" :size="60" /></span>
+        <illustration name="online-payments" :width="240" class="state-illu" />
         <h1>Certificat en attente de paiement</h1>
         <p>Réglez la certification depuis votre espace pour accéder à ce certificat.</p>
         <router-link to="/espace" class="btn btn-accent">Payer ma certification</router-link>
       </div>
 
       <div v-else-if="error" class="state-card clay">
-        <span class="state-ico"><app-icon name="alert-triangle" :size="36" /></span>
+        <illustration name="nobody-home" :width="220" class="state-illu" />
         <h1>Certificat introuvable</h1>
         <p role="alert">{{ error }}</p>
       </div>
@@ -34,10 +34,11 @@ import Icon3d from '../components/ui/Icon3d.vue'
 import { learningApi } from '../api'
 import { toCertificateRecord } from '../api/mappers'
 import { CertificateRecord } from '../api/types'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'CertificateView',
-  components: { CertificateDoc, AppIcon, Icon3d },
+  components: { Illustration, CertificateDoc, AppIcon, Icon3d },
   setup () {
     const route = useRoute()
     const record = ref<CertificateRecord | null>(null)
@@ -62,6 +63,7 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.state-illu { width: 100%; max-width: 240px; margin-bottom: 0.5rem; }
 .cert-page { padding: 2rem 0 5rem; }
 .back-link {
   display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0 0.9rem; margin-bottom: 1.5rem;
@@ -75,7 +77,12 @@ export default defineComponent({
 }
 .state-ico {
   width: 92px; height: 92px; border-radius: 28px; display: flex; align-items: center; justify-content: center;
-  background: var(--pastel-butter); box-shadow: var(--clay-inner), var(--shadow-md);
+  background: var(--pastel-butter); box-shadow: var(--shadow-md);
 }
 .doc-wrap { max-width: 960px; margin: 0 auto; }
+@media print {
+  .cert-page { padding: 0; }
+  .cert-page .container { padding: 0; max-width: none; }
+  .doc-wrap { max-width: none; }
+}
 </style>

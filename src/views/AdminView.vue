@@ -2,9 +2,12 @@
   <div class="admin-page">
     <div class="container">
       <header class="admin-head">
-        <span class="badge badge-pink">Administration</span>
-        <h1>Vérification des diplômes</h1>
-        <p>Contrôlez l'authenticité d'un certificat Debugger et suivez les codes envoyés par les apprenants.</p>
+        <div>
+          <span class="badge badge-pink">Administration</span>
+          <h1>Vérification des diplômes</h1>
+          <p>Contrôlez l'authenticité d'un certificat Debugger et suivez les codes envoyés par les apprenants.</p>
+        </div>
+        <illustration name="control-panel" :width="260" class="head-illu" />
       </header>
 
       <!-- Vérification -->
@@ -85,10 +88,11 @@ import { adminApi } from '../api'
 import { toCertificateRecord } from '../api/mappers'
 import { AdminSubmission, CertificateDetail } from '../api/types'
 import { formatDate, formatPrice, formatSize, PAYMENT_LABELS } from '../utils/format'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'AdminView',
-  components: { AppIcon, CertificateDoc },
+  components: { Illustration, AppIcon, CertificateDoc },
   setup () {
     const route = useRoute()
     const numero = ref(typeof route.query.numero === 'string' ? route.query.numero : '')
@@ -163,6 +167,9 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.admin-head { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+.head-illu { width: 260px; flex-shrink: 0; }
+@media (max-width: 760px) { .head-illu { display: none; } }
 .admin-page { padding: 2.5rem 0 5rem; }
 .admin-head {
   margin-bottom: 1.5rem;
@@ -176,7 +183,7 @@ export default defineComponent({
 }
 .result { margin-top: 1rem; display: flex; gap: 0.5rem; align-items: center; font-weight: 700; &.ko { color: #991b1b; } }
 .result-box {
-  margin-top: 1.25rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--clay-inner);
+  margin-top: 1.25rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); box-shadow: none;
   &.ok { background: var(--pastel-mint); }
   &.warn { background: var(--pastel-butter); }
 }

@@ -2,7 +2,8 @@
 
 export function formatPrice (amount: number, currency = 'XOF'): string {
   const n = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(amount)
-  return currency === 'XOF' ? `${n} FCFA` : `${n} ${currency}`
+  // XAF (Afrique centrale) et XOF (Afrique de l'Ouest) s'affichent tous deux en FCFA
+  return currency === 'XAF' || currency === 'XOF' ? `${n} FCFA` : `${n} ${currency}`
 }
 
 export function formatDate (iso: string | null | undefined): string {

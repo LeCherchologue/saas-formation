@@ -5,6 +5,7 @@
         <span class="badge badge-yellow">Tarifs simples & transparents</span>
         <h1>Apprenez gratuitement, payez seulement le certificat</h1>
         <p>Toutes les formations sont en accès libre. À la fin du parcours, obtenez votre certificat officiel pour 5 100 FCFA.</p>
+        <illustration name="pricing-page" :width="360" class="hero-illu" />
       </div>
     </div>
 
@@ -28,7 +29,7 @@
           <li class="disabled"><app-icon name="x" :size="16" class="ico-no" /> Certificat officiel</li>
         </ul>
 
-        <router-link to="/connexion?mode=register" class="btn btn-secondary btn-block">
+        <router-link to="/inscription" class="btn btn-secondary btn-block">
           Créer mon compte gratuit
         </router-link>
       </div>
@@ -56,28 +57,6 @@
         <router-link to="/courses" class="btn btn-accent btn-lg btn-block">
           Choisir une formation
           <app-icon name="arrow-right" :size="16" />
-        </router-link>
-      </div>
-
-      <!-- Entreprises -->
-      <div class="plan-card">
-        <div class="plan-header">
-          <span class="plan-name">Entreprises & équipes</span>
-          <div class="price-line">
-            <span class="currency">Sur devis</span>
-          </div>
-          <p class="plan-pitch">Formez vos collaborateurs et suivez leur progression.</p>
-        </div>
-
-        <ul class="plan-features">
-          <li><app-icon name="check" :size="16" class="ico-yes" /> Toutes les formations pour votre équipe</li>
-          <li><app-icon name="check" :size="16" class="ico-yes" /> Certificats groupés à tarif négocié</li>
-          <li><app-icon name="check" :size="16" class="ico-yes" /> Parcours sur mesure pour votre entreprise</li>
-          <li><app-icon name="check" :size="16" class="ico-yes" /> Interlocuteur dédié</li>
-        </ul>
-
-        <router-link to="/businesses" class="btn btn-primary btn-block">
-          Demander un devis
         </router-link>
       </div>
     </div>
@@ -125,14 +104,16 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import AppIcon from '../components/layout/AppIcon.vue'
+import Illustration from '../components/ui/Illustration.vue'
 
 export default defineComponent({
   name: 'PlansView',
-  components: { AppIcon }
+  components: { Illustration, AppIcon }
 })
 </script>
 
 <style scoped lang="scss">
+.hero-illu { margin: 2rem auto 0; width: 100%; max-width: 360px; }
 .plans-page {
   padding-bottom: 5rem;
 }
@@ -159,7 +140,8 @@ export default defineComponent({
 
 .plans-content-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
   gap: 2rem;
   margin-top: 3.5rem;
   align-items: stretch;
@@ -169,7 +151,7 @@ export default defineComponent({
   background-color: var(--color-surface-2);
   border-radius: var(--radius-xl);
   padding: 2.5rem;
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
@@ -178,7 +160,7 @@ export default defineComponent({
   &.featured-pro {
     border: 2px solid var(--color-primary);
     box-shadow: var(--shadow-green-lg), var(--shadow-xl);
-    transform: translateY(-8px);
+    transform: translateY(-4px);
 
     .popular-ribbon {
       position: absolute;
@@ -275,7 +257,7 @@ export default defineComponent({
 
 .faq-item {
   background-color: var(--color-surface-2);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 2rem;
 
